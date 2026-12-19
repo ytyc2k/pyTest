@@ -33,9 +33,12 @@ def play_audio(file):
 
 def speak_word(word):
     """ 生成并播放单词语音 """
-    slow_word = " ".join(word)  # Add spaces between letters (e.g., "h e l l o")
-    tts = gtts.gTTS(f"{word}. {slow_word}. {word}", lang='en', slow=True)  
-    # tts = gtts.gTTS(word, lang='en',slow=True)
+    if ' ' in word:
+        tts = gtts.gTTS(f"{word}", lang='en', slow=True)  
+    else:
+        slow_word = " ".join(word)  # Add spaces between letters (e.g., "h e l l o")
+        tts = gtts.gTTS(f"{slow_word}. {word}", lang='en', slow=True)  
+
     # 等待文件不存在，再保存音频
     while os.path.exists(AudioFile):
         print(f"File {AudioFile} already exists. Waiting to be deleted...")
@@ -74,7 +77,10 @@ import json
 
 # 打开并读取 JSON 文件
 with open("ENG.json", "r", encoding="utf-8") as f:
-    words_with_phonetics_and_translations = json.load(f)  # 读取 JSON 并转换为字典
+    words_dic = json.load(f)  # 读取 JSON 并转换为字典
+
+words_with_phonetics_and_translations={k:v for k,v in words_dic.items() if k[0]=='p'}
+# print(words_with_phonetics_and_translations)
 
 word_speed = 3  # 降低文字的滚动速度
 
